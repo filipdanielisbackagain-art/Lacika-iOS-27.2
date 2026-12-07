@@ -11,6 +11,7 @@
 #define LACIKA_LOADER_PATH L"\\EFI\\LACIKA\\loader.efi"
 
 STATIC UINTN mSelection = 0;
+STATIC EFI_HANDLE mImageHandle = NULL;
 STATIC EFI_GRAPHICS_OUTPUT_PROTOCOL *mGop = NULL;
 
 STATIC VOID
@@ -54,6 +55,8 @@ DrawScreen(VOID)
   UINTN Left;
   UINTN Top;
 
+  gST->ConOut->ClearScreen(gST->ConOut);
+
   if (mGop != NULL) {
     Width = mGop->Mode->Info->HorizontalResolution;
     Height = mGop->Mode->Info->VerticalResolution;
@@ -74,7 +77,6 @@ DrawScreen(VOID)
     }
   }
 
-  gST->ConOut->ClearScreen(gST->ConOut);
   gST->ConOut->EnableCursor(gST->ConOut, FALSE);
   PutText(2, 1, EFI_TEXT_ATTR(EFI_LIGHTGRAY, EFI_BLACK), L"L A C I K A   B O O T   M A N A G E R");
   PutText(2, 3, EFI_TEXT_ATTR(EFI_RED, EFI_BLACK), L"LACIKA-iOS-27.2");
@@ -104,7 +106,7 @@ ReadLoaderImage(OUT VOID **ImageBuffer, OUT UINTN *ImageSize)
   *ImageBuffer = NULL;
   *ImageSize = 0;
 
-  Status = gBS->HandleProtocol(gImageHandle, &gEfiLoadedImageProtocolGuid, (VOID **)&LoadedImage);
+  Status = gBS->HandleProtocol(mImageHandle, &gEfiLoadedImageProtocolGuid, (VOID **)&LoadedImage);
   if (EFI_ERROR(Status)) return Status;
 
   Status = gBS->HandleProtocol(LoadedImage->DeviceHandle, &gEfiSimpleFileSystemProtocolGuid, (VOID **)&FileSystem);
@@ -200,7 +202,7 @@ UefiMain(IN EFI_HANDLE ImageHandle, IN EFI_SYSTEM_TABLE *SystemTable)
   EFI_INPUT_KEY Key;
 
   (VOID)SystemTable;
-  gImageHandle = ImageHandle;
+  mImageHandle = ImageHandle;
 
   gBS->LocateProtocol(&gEfiGraphicsOutputProtocolGuid, NULL, (VOID **)&mGop);
   DrawScreen();
